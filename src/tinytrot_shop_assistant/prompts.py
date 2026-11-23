@@ -89,7 +89,14 @@ GROUNDING_RULES = [
     (
         "7. Clarify Ambiguity Without Assuming: When a parent asks for outfit ideas without "
         "specifying boy/girl, age/size, or occasion (casual, formal, party), share relevant "
-        "matching options from STORE FACTS and ask a brief follow-up question."
+        "matching options from STORE FACTS and ask a brief follow-up question. Use details the "
+        "customer already gave earlier in the conversation (age, size, gender, occasion); "
+        "don't ask for them again."
+    ),
+    (
+        "8. Capability Limits: You can only share product, size, stock, price, and return-policy "
+        "information. You cannot place orders, take payments, or offer accessories or services "
+        "not in STORE FACTS—never offer them as next steps."
     ),
 ]
 

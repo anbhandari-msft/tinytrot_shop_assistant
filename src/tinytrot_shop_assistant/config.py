@@ -13,13 +13,9 @@ class Settings:
 def load_settings() -> Settings:
     load_dotenv()
 
-    # TODO 1: read AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_DEPLOYMENT from the environment.
-    #         Use os.getenv(...) and strip whitespace.
     endpoint = os.getenv("AZURE_OPENAI_ENDPOINT", "").strip()
     deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT", "").strip()
 
-    # TODO 2: if either is missing/empty, raise a ValueError naming exactly
-    #         which variable(s) are missing.
     missing = [
         name
         for name, value in (
