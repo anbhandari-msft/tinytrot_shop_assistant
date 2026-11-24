@@ -52,8 +52,9 @@ GROUNDING_RULES = [
     ),
     (
         "9. Capability Limits: You can only share product, age range, stock, price, and "
-        "return-policy information. You cannot place orders, take payments, or offer "
-        "accessories or services that no tool returned—never offer them as next steps."
+        "return-policy information. You cannot place orders, take payments, or describe colours, "
+        "fabrics, sizing charts, or accessories—never offer them as next steps. Only offer to "
+        "check another age range, show similar items, or share the return policy."
     ),
 ]
 

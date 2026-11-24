@@ -12,7 +12,7 @@ apparel store (casual, formal, and party wear for boys and girls).
 | 2 | Multi-turn conversations | Explicit message-transcript loop first (stateless calls, roles, token/context growth), then compare with stateful multi-turn via the Responses API. | ✅ Done |
 | 3 | Catalog grounding & tool calling | Move the catalog out of the prompt; function/tool calls for product search, price/stock checks, and return/store policy lookup; graceful handling of missing or out-of-stock items. | ✅ Done |
 | 4 | Shop assistant polish | Session commands (reset/help), basic input/output guardrails, structured logging of tool calls and token usage, clean CLI or lightweight web UI. | ✅ Done |
-| 5 | Evaluation & documentation | Lightweight automated tests for policy adherence, tool invocation, and refusal/fallback behaviour; `README.md` with architecture, trade-offs, and demo walkthrough. | ⏳ Next |
+| 5 | Evaluation & documentation | Lightweight automated tests for policy adherence, tool invocation, and refusal/fallback behaviour; `README.md` with architecture, trade-offs, and demo walkthrough. | ✅ Done |
 
 ## Backlog
 
