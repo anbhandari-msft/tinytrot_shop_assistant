@@ -46,7 +46,11 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Create `.env` in the project root:
+Copy the template and fill in your values:
+
+```powershell
+Copy-Item .env.example .env
+```
 
 ```
 AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com/
