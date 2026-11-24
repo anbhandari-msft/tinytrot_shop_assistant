@@ -20,11 +20,61 @@ Microsoft Foundry (Azure OpenAI), the OpenAI Python SDK, and keyless Microsoft E
 
 ## Architecture
 
-```
-CLI (main.py) ─┐                        ┌─ check_input / check_output (guardrails.py)
-               ├─> ChatSession (chat.py)┼─ tool loop <-> Azure OpenAI
-Web (app.py) ──┘                        │    └─ run_tool (tools.py) -> catalog.py
-                                        └─ log_turn (observability.py) -> logs/turns.jsonl
+```mermaid
+flowchart LR
+    U(["👤 Parent"])
+
+    subgraph UI["Front ends"]
+        direction TB
+        CLI["🖥️ CLI<br/>main.py"]
+        WEB["🌐 Streamlit<br/>app.py"]
+    end
+
+    subgraph ENGINE["ChatSession · chat.py"]
+        direction LR
+        IN{{"🚦 Input guardrail<br/>≤ 500 chars"}}
+        LOOP["🔁 Tool loop<br/>max 5 rounds"]
+        OUT{{"🚦 Output guardrail<br/>₹ price ∈ catalog"}}
+        IN --> LOOP --> OUT
+    end
+
+    subgraph AZ["Microsoft Foundry"]
+        direction TB
+        CF["🛡️ Content filter"] --> LLM["🤖 Azure OpenAI<br/>gpt-4.1-mini"]
+    end
+
+    subgraph DATA["Grounding"]
+        direction TB
+        TOOLS["🔧 tools.py<br/>run_tool"] --> CAT[("📦 catalog.py<br/>price · stock · policy")]
+    end
+
+    R(["💬 Grounded reply"])
+    ID["🔑 Entra ID<br/>keyless token"]
+    LOG[("📊 logs/turns.jsonl")]
+
+    U --> UI --> IN
+    OUT --> R
+    AZ <-->|messages + tools| LOOP
+    LOOP <-->|tool call / result| DATA
+    ID -.-> AZ
+    ENGINE -.->|per-turn metrics| LOG
+
+    classDef ui fill:#E3F2FD,stroke:#1E88E5,color:#0D47A1
+    classDef engine fill:#FFF3E0,stroke:#FB8C00,color:#BF360C
+    classDef azure fill:#E8EAF6,stroke:#3949AB,color:#1A237E
+    classDef data fill:#E8F5E9,stroke:#43A047,color:#1B5E20
+    classDef ops fill:#F3E5F5,stroke:#8E24AA,color:#4A148C
+    classDef user fill:#FFFDE7,stroke:#F9A825,color:#5D4037
+    class CLI,WEB ui
+    class IN,LOOP,OUT engine
+    class CF,LLM azure
+    class TOOLS,CAT data
+    class ID,LOG ops
+    class U,R user
+    style UI fill:#F5FAFF,stroke:#90CAF9
+    style ENGINE fill:#FFFAF3,stroke:#FFCC80
+    style AZ fill:#F7F8FD,stroke:#9FA8DA
+    style DATA fill:#F4FBF4,stroke:#A5D6A7
 ```
 
 | Module | Responsibility |
