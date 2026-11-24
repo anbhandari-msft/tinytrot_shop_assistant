@@ -22,17 +22,17 @@ class Product:
 
 CATALOG: list[Product] = [
     Product("TT-CT-01", "Tinytrot Cotton Flutter-Sleeve Casual Top", "Casual", "Girls", 599,
-            {"18-24M": 0, "2-3Y": 5, "4-5Y": 6, "6-7Y": 3}),
+            {"18-24M": 0, "2-3Y": 5, "4-5Y": 6, "6-7Y": 3, "8-9Y": 2, "10-11Y": 5, "12Y": 4}),
     Product("TT-CS-01", "Tinytrot Everyday Woven Casual Shorts Set", "Casual", "Boys", 899,
             {"12-18M": 4, "18-24M": 7, "2-3Y": 5, "4-5Y": 3}),
     Product("TT-FS-01", "Tinytrot Crisp Poplin Formal Shirt", "Formal", "Boys", 1299,
-            {"2-3Y": 0, "4-5Y": 4, "6-7Y": 5, "8-9Y": 2}),
+            {"2-3Y": 0, "4-5Y": 4, "6-7Y": 5, "8-9Y": 2, "10-11Y": 4, "12Y": 0}),
     Product("TT-FD-01", "Tinytrot Pleated Formal Pinafore Dress", "Formal", "Girls", 1499,
             {"18-24M": 2, "2-3Y": 3, "4-5Y": 4, "6-7Y": 0}),
     Product("TT-PB-01", "Tinytrot Velvet Party Blazer & Trouser Set", "Party", "Boys", 2499,
-            {"2-3Y": 0, "4-5Y": 3, "6-7Y": 3, "8-9Y": 1}),
+            {"2-3Y": 0, "4-5Y": 3, "6-7Y": 3, "8-9Y": 1, "10-11Y": 2, "12Y": 3}),
     Product("TT-PD-01", "Tinytrot Shimmer Fit-and-Flare Party Dress", "Party", "Girls", 1999,
-            {"12-18M": 0, "18-24M": 3, "2-3Y": 4, "4-5Y": 3, "6-7Y": 2}),
+            {"12-18M": 0, "18-24M": 3, "2-3Y": 4, "4-5Y": 3, "6-7Y": 2, "8-9Y": 3, "10-11Y": 0, "12Y": 2}),
 ]
 
 _BY_SKU = {p.sku: p for p in CATALOG}

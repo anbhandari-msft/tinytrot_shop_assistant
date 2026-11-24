@@ -52,8 +52,10 @@ TOOLS: list[dict[str, Any]] = [
                         "type": "string",
                         "description": (
                             "Age-range label exactly as listed in search_products results, e.g. '12-18M', "
-                            "'2-3Y', '4-5Y'. Convert a child's age to the label that contains it: "
-                            "1 year old -> '12-18M', 3 years old -> '2-3Y', 5 years old -> '4-5Y'."
+                            "'2-3Y', '10-11Y', '12Y'. Convert a child's age to the label that contains it: "
+                            "1 year old -> '12-18M', 3 years old -> '2-3Y', 10 years old -> '10-11Y', "
+                            "12 years old -> '12Y'. Never round to a nearby label; if the product doesn't "
+                            "list the child's label, still pass it so the tool can report it isn't offered."
                         ),
                     },
                 },

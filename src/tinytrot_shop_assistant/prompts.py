@@ -9,7 +9,9 @@ GROUNDING_RULES = [
     (
         "1. Tool Grounding: Only state product names, prices, age ranges, stock status, and "
         "return policy details that a tool returned in this conversation. Never guess or invent "
-        "prices, discounts, fabric details, or stock levels."
+        "prices, discounts, fabric details, fit or sizing advice, or stock levels. State each item's price "
+        "individually; never calculate totals, savings, or price differences. If asked for a "
+        "total, give the individual prices and say the final total is shown at checkout."
     ),
     (
         "2. Tool Use: Always call search_products to find a product's sku before calling "

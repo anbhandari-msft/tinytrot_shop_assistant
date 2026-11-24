@@ -12,16 +12,19 @@ Microsoft Foundry (Azure OpenAI), the OpenAI Python SDK, and keyless Microsoft E
 - ✅ Graceful handling of Azure content-filter blocks
 - ✅ Multi-turn conversations with an explicit transcript (Responses API compared in Milestone 2)
 - ✅ Catalog tool calling — `search_products`, `check_stock`, `get_return_policy`
-- ⬜ Session commands, guardrails, logging, UI *(Milestone 4)*
+- ✅ Session commands (`/help`, `/reset`)
+- ✅ Guardrails — input length limit; output price check against the catalog
+- ✅ Structured per-turn JSON logs (outcome, summed tokens, tool calls, latency; no message text)
+- ✅ Streamlit web UI alongside the CLI
 - ⬜ Automated evaluation *(Milestone 5)*
 
 ## Architecture
 
 ```
-CLI loop (main.py) -> ChatSession tool loop (chat.py) <-> Azure OpenAI
-                         |  model requests a tool
-                         v
-                      run_tool (tools.py) -> catalog.py (products, stock, return policy)
+CLI (main.py) ─┐                        ┌─ check_input / check_output (guardrails.py)
+               ├─> ChatSession (chat.py)┼─ tool loop <-> Azure OpenAI
+Web (app.py) ──┘                        │    └─ run_tool (tools.py) -> catalog.py
+                                        └─ log_turn (observability.py) -> logs/turns.jsonl
 ```
 
 | Module | Responsibility |
@@ -31,8 +34,11 @@ CLI loop (main.py) -> ChatSession tool loop (chat.py) <-> Azure OpenAI
 | `prompts.py` | Grounding rules and system prompt (no product data) |
 | `catalog.py` | Typed `Product` catalog and plain-Python lookups — no AI code |
 | `tools.py` | Tool JSON schemas (strict mode) and the `run_tool` dispatcher |
-| `chat.py` | `ChatSession`: transcript plus tool-calling loop (max 5 rounds, whole-turn rollback) |
-| `main.py` | Interactive CLI loop; shows tool calls and tokens per turn |
+| `chat.py` | `ChatSession`: transcript, tool-calling loop (max 5 rounds), guardrails, whole-turn rollback, per-turn stats |
+| `guardrails.py` | Input length check; output check that every price is a real catalog price |
+| `observability.py` | `TurnStats` and JSON-lines logging to `logs/turns.jsonl` |
+| `main.py` | Interactive CLI with `/help` and `/reset` |
+| `app.py` | Streamlit web UI (thin layer over `ChatSession`) |
 
 ## Setup
 
@@ -61,10 +67,12 @@ AZURE_OPENAI_DEPLOYMENT=<your-deployment-name>
 
 ```powershell
 $env:PYTHONPATH="src"
-python -m tinytrot_shop_assistant.main
+python -m tinytrot_shop_assistant.main          # CLI
+streamlit run src\tinytrot_shop_assistant\app.py # web UI
 ```
 
-Type `exit` to quit. Each reply shows any `[tool]` calls and the prompt tokens of the last model call.
+CLI commands: `/help`, `/reset`, `exit`. Each reply shows any `[tool]` calls plus the turn's outcome, model calls,
+summed tokens, and latency. Every turn is also logged to `logs/turns.jsonl`.
 
 ## Progress
 
@@ -73,7 +81,7 @@ Type `exit` to quit. Each reply shows any `[tool]` calls and the prompt tokens o
 | 1. Foundations — config, Entra ID auth, grounded single-turn chat | ✅ Done | [docs/MILESTONE_1.md](docs/MILESTONE_1.md) |
 | 2. Multi-turn conversations | ✅ Done | [docs/MILESTONE_2.md](docs/MILESTONE_2.md) |
 | 3. Catalog grounding & tool calling | ✅ Done | [docs/MILESTONE_3.md](docs/MILESTONE_3.md) |
-| 4. Polish — commands, guardrails, logging, UI | ⏳ Next | |
-| 5. Evaluation & documentation | Planned | |
+| 4. Polish — commands, guardrails, logging, UI | ✅ Done | [docs/MILESTONE_4.md](docs/MILESTONE_4.md) |
+| 5. Evaluation & documentation | ⏳ Next | |
 
 Full plan: [docs/MILESTONES.md](docs/MILESTONES.md)
