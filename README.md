@@ -177,10 +177,18 @@ Evaluation findings are documented in the local-only `docs/` folder.
 
 ## Progress
 
-| Milestone | Status | Notes |
-|-----------|--------|-------|
+| Milestone | Status |
+|-----------|--------|
 | 1. Foundations — config, Entra ID auth, grounded single-turn chat | ✅ Done |
 | 2. Multi-turn conversations | ✅ Done |
 | 3. Catalog grounding & tool calling | ✅ Done |
 | 4. Polish — commands, guardrails, logging, UI | ✅ Done |
 | 5. Evaluation & documentation | ✅ Done |
+
+## Learn more
+
+[Knowledge-share page](https://anbhandari-msft.github.io/tinytrot_shop_assistant/) — architecture boundaries, lessons, and a guided lab. The architecture reflects my own learning experience, not an official Microsoft reference architecture.
+
+## License
+
+[MIT](LICENSE)
