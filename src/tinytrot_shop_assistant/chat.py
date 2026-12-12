@@ -99,7 +99,7 @@ class ChatSession:
                 for call in message.tool_calls:
                     if call.type != "function":
                         continue
-                    stats.tool_calls.append(f"{call.function.name}({call.function.arguments})")
+                    stats.tool_calls.append(call.function.name)
                     self.messages.append(
                         {
                             "role": "tool",

@@ -3,6 +3,10 @@
 A grounded AI shop assistant for **Tinytrot Wardrobe**, a kids and toddler apparel store. Built with
 Microsoft Foundry (Azure OpenAI), the OpenAI Python SDK, and keyless Microsoft Entra ID authentication.
 
+> This is a learning/demo project. The catalog and return policy are fictional. The Streamlit UI is intended for
+> local or authenticated environments; before exposing it publicly, add user authentication, authorization,
+> quotas, and network controls so visitors cannot consume the deployment's Azure model quota.
+
 ## Features
 
 - ✅ Keyless auth via `DefaultAzureCredential` (no API keys)
@@ -14,7 +18,7 @@ Microsoft Foundry (Azure OpenAI), the OpenAI Python SDK, and keyless Microsoft E
 - ✅ Catalog tool calling — `search_products`, `check_stock`, `get_return_policy`
 - ✅ Session commands (`/help`, `/reset`)
 - ✅ Guardrails — input length limit; output price check against the catalog
-- ✅ Structured per-turn JSON logs (outcome, summed tokens, tool calls, latency; no message text)
+- ✅ Structured per-turn JSON logs (outcome, summed tokens, tool names, latency; no message text or arguments)
 - ✅ Streamlit web UI alongside the CLI
 - ✅ Automated evaluation — 27 unit tests, 10 live scenario tests, LLM judge (groundedness, relevance)
 
@@ -128,6 +132,10 @@ summed tokens, and latency. Every turn is also logged to `logs/turns.jsonl`.
 
 ## Demo walkthrough
 
+### Demo video
+
+[Watch or download the local demo](demovideo/TinyTrot.mp4)
+
 | You type | What happens | Shows |
 |---|---|---|
 | `Velvet blazer for my 3 year old?` | `search_products` → *out of stock in 2-3Y*, offers 4-5Y and up | Tool grounding; out of stock ≠ not offered |
@@ -153,7 +161,7 @@ $env:PYTHONPATH="src"; python -m evals.run_judge   # LLM judge: groundedness + r
 | Live scenarios | Right tool + arguments, no rounding, no totals, refusals, reset | `pytest -m live` |
 | LLM judge | Groundedness against tool results, relevance (with reasons) | Azure AI Evaluation SDK |
 
-See [docs/MILESTONE_5.md](docs/MILESTONE_5.md) for findings — including a judge that penalised a correct refusal.
+Evaluation findings are documented in the local-only `docs/` folder.
 
 ## Design trade-offs
 
@@ -171,10 +179,8 @@ See [docs/MILESTONE_5.md](docs/MILESTONE_5.md) for findings — including a judg
 
 | Milestone | Status | Notes |
 |-----------|--------|-------|
-| 1. Foundations — config, Entra ID auth, grounded single-turn chat | ✅ Done | [docs/MILESTONE_1.md](docs/MILESTONE_1.md) |
-| 2. Multi-turn conversations | ✅ Done | [docs/MILESTONE_2.md](docs/MILESTONE_2.md) |
-| 3. Catalog grounding & tool calling | ✅ Done | [docs/MILESTONE_3.md](docs/MILESTONE_3.md) |
-| 4. Polish — commands, guardrails, logging, UI | ✅ Done | [docs/MILESTONE_4.md](docs/MILESTONE_4.md) |
-| 5. Evaluation & documentation | ✅ Done | [docs/MILESTONE_5.md](docs/MILESTONE_5.md) |
-
-Full plan: [docs/MILESTONES.md](docs/MILESTONES.md)
+| 1. Foundations — config, Entra ID auth, grounded single-turn chat | ✅ Done |
+| 2. Multi-turn conversations | ✅ Done |
+| 3. Catalog grounding & tool calling | ✅ Done |
+| 4. Polish — commands, guardrails, logging, UI | ✅ Done |
+| 5. Evaluation & documentation | ✅ Done |

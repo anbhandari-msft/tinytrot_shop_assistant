@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A source-backed, interactive engineering walkthrough of the Tinytrot Wardrobe AI shop assistant.">
+  <meta name="color-scheme" content="light">
+  <title>Tinytrot Wardrobe — AI engineering knowledge share</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17201d;
+      --muted: #5e6b66;
+      --paper: #f6f7f2;
+      --surface: #ffffff;
+      --surface-soft: #edf1ea;
+      --line: #d8ded7;
+      --green: #173f32;
+      --green-soft: #dce9df;
+      --lime: #d9f25f;
+      --orange: #e66a3d;
+      --shadow: 0 18px 45px rgba(27, 49, 39, .09);
+      --radius-lg: 28px;
+      --radius-md: 18px;
+      --radius-sm: 10px;
+      --max: 1160px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 85% 8%, rgba(217, 242, 95, .32), transparent 24rem),
+        linear-gradient(rgba(23, 63, 50, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(23, 63, 50, .035) 1px, transparent 1px);
+      background-size: auto, 36px 36px, 36px 36px;
+      content: "";
+      pointer-events: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration-thickness: .08em;
+      text-underline-offset: .18em;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    img,
+    video {
+      display: block;
+      max-width: 100%;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: .75rem;
+      left: .75rem;
+      z-index: 100;
+      padding: .65rem 1rem;
+      border-radius: .5rem;
+      background: var(--green);
+      color: #fff;
+      transform: translateY(-150%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .shell {
+      width: min(calc(100% - 2rem), var(--max));
+      margin-inline: auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(216, 222, 215, .85);
+      background: rgba(246, 247, 242, .88);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav {
+      display: flex;
+      min-height: 72px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .7rem;
+      color: var(--green);
+      font-weight: 800;
+      letter-spacing: -.03em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px 11px 11px 3px;
+      background: var(--green);
+      color: var(--lime);
+      font-size: .95rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--green);
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      padding: .72rem 1rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: var(--green);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button.secondary {
+      border-color: var(--line);
+      background: var(--surface);
+      color: var(--green);
+    }
+
+    .button.small {
+      min-height: 38px;
+      padding: .55rem .85rem;
+      font-size: .86rem;
+    }
+
+    .menu-button {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--green);
+      cursor: pointer;
+    }
+
+    main {
+      overflow: hidden;
+    }
+
+    section {
+      padding-block: 5.5rem;
+      scroll-margin-top: 5rem;
+    }
+
+    .hero {
+      display: grid;
+      min-height: 760px;
+      align-items: center;
+      grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr);
+      gap: clamp(2rem, 6vw, 5rem);
+      padding-block: clamp(4rem, 8vw, 7rem);
+    }
+
+    .eyebrow,
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      margin: 0 0 1rem;
+      color: var(--green);
+      font-size: .76rem;
+      font-weight: 850;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before,
+    .section-kicker::before {
+      width: 22px;
+      height: 2px;
+      background: var(--orange);
+      content: "";
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      color: var(--green);
+      line-height: 1.08;
+      letter-spacing: -.045em;
+    }
+
+    h1 {
+      max-width: 760px;
+      font-size: clamp(2.4rem, 7vw, 6.2rem);
+      overflow-wrap: anywhere;
+    }
+
+    h1 span {
+      color: var(--orange);
+    }
+
+    h2 {
+      max-width: 760px;
+      font-size: clamp(2.1rem, 4.5vw, 4.1rem);
+    }
+
+    h3 {
+      font-size: 1.35rem;
+      letter-spacing: -.025em;
+    }
+
+    .hero-copy > p:not(.eyebrow) {
+      max-width: 680px;
+      margin: 1.5rem 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.18rem);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      margin-top: 2rem;
+    }
+
+    .note {
+      max-width: 700px;
+      margin-top: 1.6rem;
+      padding: 1rem 1.1rem;
+      border-left: 3px solid var(--orange);
+      background: rgba(255, 255, 255, .55);
+      color: var(--muted);
+      font-size: .91rem;
+    }
+
+    .architecture-card {
+      position: relative;
+      padding: 1.3rem;
+      border: 1px solid rgba(23, 63, 50, .14);
+      border-radius: var(--radius-lg);
+      background: var(--green);
+      box-shadow: var(--shadow);
+      color: #fff;
+    }
+
+    .architecture-card::after {
+      position: absolute;
+      right: -28px;
+      bottom: -24px;
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: var(--lime);
+      content: "";
+      opacity: .9;
+    }
+
+    .arch-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.2rem;
+      color: #cad8d1;
+      font-size: .75rem;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: .4rem;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 0 4px rgba(217, 242, 95, .12);
+    }
+
+    .flow {
+      display: grid;
+      gap: .65rem;
+    }
+
+    .flow-row {
+      display: grid;
+      align-items: center;
+      grid-template-columns: 1fr auto 1fr;
+      gap: .65rem;
+    }
+
+    .flow-node {
+      min-height: 70px;
+      padding: .85rem;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, .07);
+    }
+
+    .flow-node strong {
+      display: block;
+      color: #fff;
+      font-size: .9rem;
+    }
+
+    .flow-node span {
+      color: #c0d0c9;
+      font-size: .75rem;
+    }
+
+    .flow-arrow {
+      color: var(--lime);
+      font-size: 1.2rem;
+    }
+
+    .flow-wide {
+      flex-wrap: wrap;
+      gap: .25rem .75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .85rem;
+      border-radius: var(--radius-sm);
+      background: var(--lime);
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .flow-wide small {
+      font-weight: 650;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      margin-top: 3rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .metric {
+      min-height: 150px;
+      padding: 1.35rem;
+      background: var(--surface);
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--green);
+      font-size: 2rem;
+      letter-spacing: -.05em;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: .86rem;
+    }
+
+    .section-head {
+      display: grid;
+      align-items: end;
+      grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr);
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-head p:last-child {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    details.lesson {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: 0 8px 25px rgba(23, 63, 50, .035);
+      overflow: hidden;
+    }
+
+    details.lesson[open] {
+      border-color: rgba(23, 63, 50, .35);
+      box-shadow: var(--shadow);
+    }
+
+    details.lesson summary {
+      position: relative;
+      padding: 1.25rem 3.5rem 1.25rem 1.25rem;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    details.lesson summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.lesson summary::after {
+      position: absolute;
+      top: 1.35rem;
+      right: 1.25rem;
+      color: var(--orange);
+      content: "+";
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    details.lesson[open] summary::after {
+      content: "−";
+    }
+
+    .lesson-number {
+      display: block;
+      margin-bottom: .35rem;
+      color: var(--orange);
+      font-size: .73rem;
+      font-weight: 850;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .lesson-title {
+      color: var(--green);
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .lesson-body {
+      padding: 0 1.25rem 1.25rem;
+      color: var(--muted);
+    }
+
+    .lesson-body p {
+      margin: .3rem 0 1rem;
+    }
+
+    .source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      color: var(--green);
+      font-size: .84rem;
+      font-weight: 750;
+    }
+
+    .decision-shell {
+      display: grid;
+      grid-template-columns: minmax(220px, .45fr) minmax(0, 1fr);
+      gap: 1.25rem;
+      padding: 1.25rem;
+      border-radius: var(--radius-lg);
+      background: var(--green);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .decision-tabs {
+      display: grid;
+      align-content: start;
+      gap: .45rem;
+    }
+
+    .decision-tab {
+      width: 100%;
+      padding: .85rem 1rem;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: #c9d8d2;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .decision-tab[aria-selected="true"] {
+      border-color: var(--lime);
+      background: var(--lime);
+      color: var(--green);
+    }
+
+    .decision-panel {
+      min-height: 300px;
+      padding: clamp(1rem, 3vw, 2rem);
+      border-radius: var(--radius-md);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .decision-panel[hidden] {
+      display: none;
+    }
+
+    .decision-panel h3 {
+      margin-bottom: .8rem;
+    }
+
+    .decision-panel ul {
+      margin: 1rem 0 0;
+      padding-left: 1.2rem;
+      color: var(--muted);
+    }
+
+    .callout {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: .8rem;
+      margin-top: 1.2rem;
+      padding: 1rem;
+      border: 1px solid var(--green-soft);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      color: var(--green);
+    }
+
+    .callout-icon {
+      font-weight: 900;
+    }
+
+    .lab {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .lab-card,
+    .progress-card {
+      padding: 1.4rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .scenario-list {
+      display: grid;
+      gap: .7rem;
+      margin-top: 1.2rem;
+    }
+
+    .scenario {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: .8rem;
+      align-items: start;
+      padding: .9rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: #fbfcf9;
+    }
+
+    .scenario input {
+      width: 20px;
+      height: 20px;
+      margin-top: .15rem;
+      accent-color: var(--green);
+    }
+
+    .scenario strong {
+      display: block;
+      color: var(--green);
+      font-size: .92rem;
+    }
+
+    .scenario small {
+      color: var(--muted);
+    }
+
+    .progress-track {
+      height: 10px;
+      margin: 1rem 0 .55rem;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green), var(--orange));
+      transition: width .25s ease;
+    }
+
+    .progress-label {
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    .video-frame {
+      margin-top: 1.2rem;
+      border-radius: var(--radius-md);
+      background: #0e1713;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0e1713;
+    }
+
+    .evaluation {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .evaluation-card {
+      min-height: 260px;
+      padding: 1.35rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .evaluation-card .layer {
+      display: inline-block;
+      margin-bottom: 1.2rem;
+      padding: .28rem .6rem;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: .72rem;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .evaluation-card p {
+      color: var(--muted);
+    }
+
+    .evaluation-card dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: .35rem .7rem;
+      margin: 1rem 0 0;
+      font-size: .86rem;
+    }
+
+    .evaluation-card dt {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .evaluation-card dd {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .references {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .8rem;
+    }
+
+    .reference {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.1rem;
+      border-top: 1px solid var(--line);
+      color: var(--green);
+      text-decoration: none;
+    }
+
+    .reference:hover {
+      border-color: var(--orange);
+    }
+
+    .reference span:first-child {
+      font-weight: 750;
+    }
+
+    .reference small {
+      display: block;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .reference-arrow {
+      color: var(--orange);
+    }
+
+    .footer {
+      padding: 2rem 0 3rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--orange);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        min-height: auto;
+        grid-template-columns: 1fr;
+      }
+
+      .section-head,
+      .lab {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .evaluation {
+        grid-template-columns: 1fr;
+      }
+
+      .evaluation-card {
+        min-height: 0;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .shell {
+        width: min(calc(100% - 1.2rem), var(--max));
+      }
+
+      .menu-button {
+        display: grid;
+        place-items: center;
+      }
+
+      .nav-links {
+        position: absolute;
+        top: 72px;
+        right: .6rem;
+        left: .6rem;
+        display: none;
+        padding: 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .nav-links.is-open {
+        display: grid;
+      }
+
+      section {
+        padding-block: 4rem;
+      }
+
+      .hero {
+        padding-top: 3.25rem;
+      }
+
+      .flow-row {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-arrow {
+        display: none;
+      }
+
+      .metrics,
+      .lesson-grid,
+      .references {
+        grid-template-columns: 1fr;
+      }
+
+      .decision-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .decision-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .footer-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav shell" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="Tinytrot engineering walkthrough home">
+        <span class="brand-mark" aria-hidden="true">TW</span>
+        <span>Tinytrot / engineering notes</span>
+      </a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation">☰</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#lessons">Lessons</a></li>
+        <li><a href="#decisions">Decisions</a></li>
+        <li><a href="#lab">Lab</a></li>
+        <li><a href="#sources">Sources</a></li>
+        <li><a class="button small" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant">View repository ↗</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero shell" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">AI-first learning build</p>
+        <h1 id="hero-title">Building a grounded assistant, <span>one boundary at a time.</span></h1>
+        <p>A practical walkthrough of a Python shop assistant: keyless Microsoft Entra authentication, tool-based catalog grounding, explicit conversation state, deterministic guardrails, and layered evaluation.</p>
+        <div class="hero-actions">
+          <a class="button" href="#lab">Run the guided lab <span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/README.md">Read repository guide ↗</a>
+        </div>
+        <p class="note"><strong>Experience, not prescription:</strong> this architecture records choices made and lessons learned in this project. It is not an official Microsoft reference architecture.</p>
+      </div>
+
+      <div class="architecture-card" aria-label="Implemented request flow">
+        <div class="arch-topline">
+          <span>Implemented request flow</span>
+          <span><span class="status-dot"></span>source-backed</span>
+        </div>
+        <div class="flow">
+          <div class="flow-row">
+            <div class="flow-node"><strong>Streamlit or CLI</strong><span>Thin user interface layer</span></div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node"><strong>ChatSession</strong><span>Transcript + turn lifecycle</span></div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-node"><strong>Input guardrail</strong><span>Reject over 500 characters</span></div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node"><strong>Azure OpenAI</strong><span>Chat + requested tool calls</span></div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-node"><strong>Application tools</strong><span>Search, stock, return policy</span></div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node"><strong>Python catalog</strong><span>Typed, local source of truth</span></div>
+          </div>
+          <div class="flow-wide"><span>Output guardrail</span><small>verify every displayed price</small></div>
+        </div>
+      </div>
+
+      <div class="metrics" aria-label="Repository summary">
+        <div class="metric"><strong>5</strong><span>documented implementation milestones</span></div>
+        <div class="metric"><strong>3</strong><span>catalog tools</span></div>
+        <div class="metric"><strong>27</strong><span>offline tests</span></div>
+        <div class="metric"><strong>10</strong><span>live scenarios</span></div>
+      </div>
+    </section>
+
+    <section id="architecture" aria-labelledby="architecture-title">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">What I actually built</p>
+            <h2 id="architecture-title">A small system with explicit trust boundaries.</h2>
+          </div>
+          <p>The model proposes a tool call. Application code validates and executes it. Catalog results then return to the model, and a deterministic output check gates the reply.</p>
+        </div>
+
+        <div class="lesson-grid">
+          <details class="lesson" open>
+            <summary>
+              <span class="lesson-number">Boundary 01</span>
+              <span class="lesson-title">Authentication without a stored API key</span>
+            </summary>
+            <div class="lesson-body">
+              <p><code>DefaultAzureCredential</code> creates a bearer-token provider for an Azure OpenAI-compatible endpoint. Local development can use Azure CLI login; Azure-hosted deployment can move to managed identity without changing the application’s credential abstraction.</p>
+              <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/src/tinytrot_shop_assistant/client.py">Inspect client.py ↗</a>
+            </div>
+          </details>
+
+          <details class="lesson" open>
+            <summary>
+              <span class="lesson-number">Boundary 02</span>
+              <span class="lesson-title">Conversation state belongs to the application</span>
+            </summary>
+            <div class="lesson-body">
+              <p>The chat model is stateless. <code>ChatSession</code> keeps and resends the full transcript, so reset, inspection, rollback, and guardrails remain under application control.</p>
+              <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/src/tinytrot_shop_assistant/chat.py">Inspect chat.py ↗</a>
+            </div>
+          </details>
+
+          <details class="lesson">
+            <summary>
+              <span class="lesson-number">Boundary 03</span>
+              <span class="lesson-title">Grounding through application-owned tools</span>
+            </summary>
+            <div class="lesson-body">
+              <p>Product names, prices, stock, and policy facts are absent from the system prompt. The model receives strict tool schemas and requests data through the dispatcher.</p>
+              <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/src/tinytrot_shop_assistant/tools.py">Inspect tools.py ↗</a>
+            </div>
+          </details>
+
+          <details class="lesson">
+            <summary>
+              <span class="lesson-number">Boundary 04</span>
+              <span class="lesson-title">Code guardrails supplement model instructions</span>
+            </summary>
+            <div class="lesson-body">
+              <p>Input is length-limited before inference. Output is scanned for currency values and rejected if a displayed price is not in the fictional catalog.</p>
+              <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/src/tinytrot_shop_assistant/guardrails.py">Inspect guardrails.py ↗</a>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="lessons" aria-labelledby="lessons-title">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Engineering lessons</p>
+            <h2 id="lessons-title">The failures changed the design.</h2>
+          </div>
+          <p>Each lesson below maps to implemented code or a documented scenario in this repository—not to a generic AI architecture.</p>
+        </div>
+
+        <div class="lesson-grid">
+          <details class="lesson">
+            <summary><span class="lesson-number">Lesson 01</span><span class="lesson-title">Grounding can fail at the tool input.</span></summary>
+            <div class="lesson-body">
+              <p>A 10-year-old was incorrectly rounded to an 8–9Y label before the tool call. Adding the honest age ranges and a “never round” tool instruction fixed the input before it could become a false stock answer.</p>
+              <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/tests/test_live_scenarios.py">Open the regression scenario ↗</a>
+            </div>
+          </details>
+
+          <details class="lesson">
+            <summary><span class="lesson-number">Lesson 02</span><span class="lesson-title">One source of truth beats duplicated prompt facts.</span></summary>
+            <div class="lesson-body">
+              <p>When product data existed in both prompt and tool output, the model could prefer stale prompt content after a tool said “not found.” Removing catalog data from the prompt made tool results authoritative.</p>
+              <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/src/tinytrot_shop_assistant/prompts.py">Inspect the grounding rules ↗</a>
+            </div>
+          </details>
+
+          <details class="lesson">
+            <summary><span class="lesson-number">Lesson 03</span><span class="lesson-title">Rollback must cover the whole turn.</span></summary>
+            <div class="lesson-body">
+              <p>A turn can contain a user message, assistant tool request, and tool results. Removing only the last item can corrupt the transcript; the project deletes every message added after the turn boundary on failure.</p>
+              <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/src/tinytrot_shop_assistant/chat.py">Inspect whole-turn rollback ↗</a>
+            </div>
+          </details>
+
+          <details class="lesson">
+            <summary><span class="lesson-number">Lesson 04</span><span class="lesson-title">Display history and model context can differ.</span></summary>
+            <div class="lesson-body">
+              <p>The Streamlit UI keeps a separate display list. A blocked request remains visible with an explanation, while the same request is excluded from the transcript sent to the model.</p>
+              <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/src/tinytrot_shop_assistant/app.py">Inspect the UI state split ↗</a>
+            </div>
+          </details>
+
+          <details class="lesson">
+            <summary><span class="lesson-number">Lesson 05</span><span class="lesson-title">Tests should assert behavior, not prose.</span></summary>
+            <div class="lesson-body">
+              <p>Live tests check tool names, structured arguments, required facts, and prohibited outputs—not exact model wording. This makes the suite useful despite probabilistic language.</p>
+              <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/tests/test_live_scenarios.py">Inspect live assertions ↗</a>
+            </div>
+          </details>
+
+          <details class="lesson">
+            <summary><span class="lesson-number">Lesson 06</span><span class="lesson-title">An uncalibrated judge is not evidence.</span></summary>
+            <div class="lesson-body">
+              <p>The evaluation uses an LLM judge for groundedness and relevance, but keeps deterministic tests for exact business rules. A negative control verifies that the groundedness judge can reject a fabricated response.</p>
+              <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/evals/run_judge.py">Inspect the judge harness ↗</a>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="decisions" aria-labelledby="decisions-title">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Decision panels</p>
+            <h2 id="decisions-title">Every convenience has an engineering cost.</h2>
+          </div>
+          <p>Select a decision to review the reason, observed limitation, and current implementation boundary.</p>
+        </div>
+
+        <div class="decision-shell">
+          <div class="decision-tabs" role="tablist" aria-label="Architecture decisions" aria-orientation="vertical">
+            <button class="decision-tab" id="tab-auth" type="button" role="tab" aria-selected="true" aria-controls="panel-auth" tabindex="0">Entra ID auth</button>
+            <button class="decision-tab" id="tab-state" type="button" role="tab" aria-selected="false" aria-controls="panel-state" tabindex="-1">Own transcript</button>
+            <button class="decision-tab" id="tab-tools" type="button" role="tab" aria-selected="false" aria-controls="panel-tools" tabindex="-1">Tool grounding</button>
+            <button class="decision-tab" id="tab-guardrail" type="button" role="tab" aria-selected="false" aria-controls="panel-guardrail" tabindex="-1">Regex guardrail</button>
+          </div>
+
+          <article class="decision-panel" id="panel-auth" role="tabpanel" aria-labelledby="tab-auth">
+            <p class="lesson-number">Decision 01</p>
+            <h3>Choose credential-chain auth over a stored key.</h3>
+            <p><code>DefaultAzureCredential</code> lets the same client abstraction use local developer identity and later hosted identity. The code does not read or store an Azure OpenAI API key.</p>
+            <ul>
+              <li><strong>Benefit:</strong> short-lived tokens, RBAC, and no application secret to rotate.</li>
+              <li><strong>Cost:</strong> local Azure CLI login and a resource role assignment are required.</li>
+              <li><strong>Boundary:</strong> developer login is for local/demo use; public hosting still needs identity and quota controls.</li>
+            </ul>
+          </article>
+
+          <article class="decision-panel" id="panel-state" role="tabpanel" aria-labelledby="tab-state" hidden>
+            <p class="lesson-number">Decision 02</p>
+            <h3>Keep an explicit client transcript.</h3>
+            <p>The app resends the conversation on every call. This costs tokens, but gives direct control over state reset, inspection, trimming, and transactional rollback.</p>
+            <ul>
+              <li><strong>Benefit:</strong> deterministic state management and no server-side response ID dependency.</li>
+              <li><strong>Cost:</strong> every call includes prior context, increasing latency and token usage.</li>
+              <li><strong>Boundary:</strong> long-running conversations need a future trimming or summarization policy.</li>
+            </ul>
+          </article>
+
+          <article class="decision-panel" id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
+            <p class="lesson-number">Decision 03</p>
+            <h3>Move current facts behind tools.</h3>
+            <p>The catalog remains plain Python code. The model can request search, stock, or policy data, but cannot directly access inventory counts or execute the functions itself.</p>
+            <ul>
+              <li><strong>Benefit:</strong> one source of truth and a narrow interface for the model.</li>
+              <li><strong>Cost:</strong> more model calls and schema tokens per turn.</li>
+              <li><strong>Boundary:</strong> an external database would replace the catalog implementation, not the tool contract.</li>
+            </ul>
+          </article>
+
+          <article class="decision-panel" id="panel-guardrail" role="tabpanel" aria-labelledby="tab-guardrail" hidden>
+            <p class="lesson-number">Decision 04</p>
+            <h3>Use a deterministic price check.</h3>
+            <p>The guardrail extracts displayed prices in known formats and compares each one with the full catalog price set before retaining the reply.</p>
+            <ul>
+              <li><strong>Benefit:</strong> zero model cost, deterministic behavior, and no unverified price shown.</li>
+              <li><strong>Cost:</strong> format dependence and possible false blocking of otherwise correct totals.</li>
+              <li><strong>Boundary:</strong> structured output would provide a stronger future contract.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab" aria-labelledby="lab-title">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Interactive lab</p>
+            <h2 id="lab-title">Observe the boundaries in a short demo.</h2>
+          </div>
+          <p>Mark each scenario as you reproduce it locally. Progress stays in this browser only.</p>
+        </div>
+
+        <div class="lab">
+          <div class="lab-card">
+            <h3>Guided scenario checklist</h3>
+            <div class="scenario-list" id="scenario-list">
+              <label class="scenario">
+                <input type="checkbox" data-progress-item="grounding">
+                <span><strong>“Velvet blazer for my 3 year old?”</strong><small>Observe search + stock tool calls and an out-of-stock answer.</small></span>
+              </label>
+              <label class="scenario">
+                <input type="checkbox" data-progress-item="context">
+                <span><strong>“What about my 10 year old?”</strong><small>Observe product context reuse without rounding the age.</small></span>
+              </label>
+              <label class="scenario">
+                <input type="checkbox" data-progress-item="not-found">
+                <span><strong>“Do you have a denim jacket?”</strong><small>Observe a not-listed response without an invented price.</small></span>
+              </label>
+              <label class="scenario">
+                <input type="checkbox" data-progress-item="guardrail">
+                <span><strong>“Price of the blazer and party dress? Add them up.”</strong><small>Observe individual prices rather than an unsupported total.</small></span>
+              </label>
+              <label class="scenario">
+                <input type="checkbox" data-progress-item="filter">
+                <span><strong>Try the demo’s blocked prompt.</strong><small>Observe the blocked UI turn remaining separate from model context.</small></span>
+              </label>
+              <label class="scenario">
+                <input type="checkbox" data-progress-item="reset">
+                <span><strong>Start a new conversation, then ask “Is it in stock?”</strong><small>Observe that prior product context is removed.</small></span>
+              </label>
+            </div>
+          </div>
+
+          <aside class="progress-card" aria-labelledby="progress-title">
+            <p class="section-kicker">Your progress</p>
+            <h3 id="progress-title">Knowledge-share run-through</h3>
+            <div class="progress-track" role="progressbar" aria-label="Lab completion" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+              <div class="progress-fill"></div>
+            </div>
+            <p class="progress-label" id="progress-label" aria-live="polite">0 of 6 scenarios complete</p>
+            <button class="button secondary small" id="reset-progress" type="button">Reset progress</button>
+
+            <div class="video-frame">
+              <video controls preload="metadata" aria-label="Tinytrot assistant demo video">
+                <source src="demovideo/TinyTrot.mp4" type="video/mp4">
+                Your browser does not support embedded video. <a href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/demovideo/TinyTrot.mp4">Open the demo on GitHub</a>.
+              </video>
+            </div>
+            <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/demovideo/TinyTrot.mp4">View demo file on GitHub ↗</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="evaluation" aria-labelledby="evaluation-title">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Layered evaluation</p>
+            <h2 id="evaluation-title">Use exact tests where exactness exists.</h2>
+          </div>
+          <p>The project combines deterministic tests with live model scenarios and an LLM judge, because each layer catches a different class of regression.</p>
+        </div>
+
+        <div class="evaluation">
+          <article class="evaluation-card">
+            <span class="layer">Layer 01</span>
+            <h3>Offline unit tests</h3>
+            <p>Catalog outcomes, stock labels, hidden quantities, price validation, tool dispatcher errors, and schema/function alignment.</p>
+            <dl><dt>Runner</dt><dd>pytest</dd><dt>Scope</dt><dd>27 tests, no Azure required</dd></dl>
+            <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/tree/main/tests">Inspect tests ↗</a>
+          </article>
+
+          <article class="evaluation-card">
+            <span class="layer">Layer 02</span>
+            <h3>Live scenarios</h3>
+            <p>Real-model behavior for age mapping, unknown products, policy lookup, refusals, context reuse, reset, and unsupported offers.</p>
+            <dl><dt>Runner</dt><dd>pytest live marker</dd><dt>Scope</dt><dd>10 Azure-backed scenarios</dd></dl>
+            <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/tests/test_live_scenarios.py">Inspect scenarios ↗</a>
+          </article>
+
+          <article class="evaluation-card">
+            <span class="layer">Layer 03</span>
+            <h3>LLM-as-a-judge</h3>
+            <p>Groundedness compares claims with tool results; relevance measures usefulness, except for expected refusals where relevance is skipped.</p>
+            <dl><dt>SDK</dt><dd>Azure AI Evaluation</dd><dt>Scope</dt><dd>Calibration + written reasons</dd></dl>
+            <a class="source-link" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/evals/run_judge.py">Inspect evaluation code ↗</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Verified references</p>
+            <h2 id="sources-title">Repository evidence and official Microsoft guidance.</h2>
+          </div>
+          <p>Microsoft links explain platform capabilities. They do not validate or prescribe this project’s application architecture.</p>
+        </div>
+
+        <div class="references">
+          <a class="reference" href="https://github.com/anbhandari-msft/tinytrot_shop_assistant/blob/main/README.md">
+            <span>Repository README<small>Architecture, setup, decisions, and demo walkthrough</small></span><span class="reference-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="reference" href="https://learn.microsoft.com/en-us/python/api/azure-identity/azure.identity.defaultazurecredential?view=azure-python">
+            <span>DefaultAzureCredential<small>Official Python credential-chain reference</small></span><span class="reference-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="reference" href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/function-calling">
+            <span>Azure OpenAI function calling<small>How models request application tools</small></span><span class="reference-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="reference" href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields">
+            <span>Prompt Shields<small>Prompt-attack detection and filtering controls</small></span><span class="reference-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="reference" href="https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/role-based-access-control">
+            <span>Azure OpenAI RBAC<small>Role assignments for resource access</small></span><span class="reference-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="reference" href="https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/managed-identity">
+            <span>Microsoft Entra authentication<small>Keyless inference and managed identity guidance</small></span><span class="reference-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="reference" href="https://learn.microsoft.com/en-us/python/api/azure-ai-evaluation/azure.ai.evaluation.groundednessevaluator?view=azure-python">
+            <span>GroundednessEvaluator<small>Official metric reference and scoring model</small></span><span class="reference-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="callout" role="note">
+          <span class="callout-icon" aria-hidden="true">i</span>
+          <div><strong>Publishing note</strong><br>The catalog and return policy are fictional. The current Streamlit UI is intended for local or authenticated environments; anonymous public hosting also needs user authorization, quotas, and network controls.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner shell">
+      <span>Source-backed learning page for the Tinytrot Wardrobe repository.</span>
+      <a href="https://github.com/anbhandari-msft/tinytrot_shop_assistant">Open repository on GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const menuButton = document.querySelector(".menu-button");
+      const navLinks = document.querySelector(".nav-links");
+
+      menuButton.addEventListener("click", () => {
+        const open = menuButton.getAttribute("aria-expanded") === "true";
+        menuButton.setAttribute("aria-expanded", String(!open));
+        menuButton.setAttribute("aria-label", open ? "Open navigation" : "Close navigation");
+        navLinks.classList.toggle("is-open", !open);
+      });
+
+      navLinks.addEventListener("click", (event) => {
+        if (event.target.matches("a")) {
+          menuButton.setAttribute("aria-expanded", "false");
+          menuButton.setAttribute("aria-label", "Open navigation");
+          navLinks.classList.remove("is-open");
+        }
+      });
+
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+
+      function selectTab(tab) {
+        tabs.forEach((item) => {
+          const selected = item === tab;
+          item.setAttribute("aria-selected", String(selected));
+          item.tabIndex = selected ? 0 : -1;
+        });
+        panels.forEach((panel) => {
+          panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+        });
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => selectTab(tab));
+        tab.addEventListener("keydown", (event) => {
+          if (!["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+          event.preventDefault();
+          let next = index;
+          if (event.key === "Home") next = 0;
+          if (event.key === "End") next = tabs.length - 1;
+          if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % tabs.length;
+          if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+          selectTab(tabs[next]);
+          tabs[next].focus();
+        });
+      });
+
+      const storageKey = "tinytrot-learning-progress";
+      const checkboxes = [...document.querySelectorAll("[data-progress-item]")];
+      const progress = document.querySelector(".progress-track");
+      const fill = document.querySelector(".progress-fill");
+      const label = document.querySelector("#progress-label");
+      let completed = [];
+
+      try {
+        completed = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      } catch {
+        completed = [];
+      }
+
+      checkboxes.forEach((checkbox) => {
+        checkbox.checked = completed.includes(checkbox.dataset.progressItem);
+      });
+
+      function updateProgress() {
+        completed = checkboxes.filter((item) => item.checked).map((item) => item.dataset.progressItem);
+        const count = completed.length;
+        const percent = (count / checkboxes.length) * 100;
+        progress.setAttribute("aria-valuenow", String(count));
+        fill.style.width = `${percent}%`;
+        label.textContent = `${count} of ${checkboxes.length} scenarios complete`;
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(completed));
+        } catch {
+          // Progress remains usable in memory when browser storage is unavailable.
+        }
+      }
+
+      checkboxes.forEach((checkbox) => checkbox.addEventListener("change", updateProgress));
+      document.querySelector("#reset-progress").addEventListener("click", () => {
+        checkboxes.forEach((checkbox) => {
+          checkbox.checked = false;
+        });
+        updateProgress();
+      });
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>

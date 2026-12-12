@@ -16,11 +16,13 @@ pytestmark = pytest.mark.live
 
 
 def tool_calls(session: ChatSession) -> list[tuple[str, dict[str, Any]]]:
-    """Parse the last turn's 'name({json})' strings into (name, args) pairs."""
+    """Read function calls and arguments from the last turn's transcript."""
+    last_user = max(i for i, message in enumerate(session.messages) if message["role"] == "user")
     calls = []
-    for call in session.last_turn.tool_calls:
-        name, _, args = call.partition("(")
-        calls.append((name, json.loads(args[:-1] or "{}")))
+    for message in session.messages[last_user + 1:]:
+        for call in message.get("tool_calls") or []:
+            function = call["function"]
+            calls.append((function["name"], json.loads(function["arguments"] or "{}")))
     return calls
 
 
